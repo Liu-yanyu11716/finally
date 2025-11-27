@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card bg-white p-4 text-center sticky-top" style="top: 20px;">
+            <h5 class="text-muted mb-3">今天是 {{ today }}</h5>
+            
+            {% if today_plan %}
+                <h1 class="display-3 fw-bold text-primary">{{ today_plan.total }} <span class="fs-5 text-muted">hr</span></h1>
+                <p class="text-muted">進度 (含已完成) / 上限 {{ today_plan.limit }} hr</p>
+                
+                <div class="progress mt-3 mb-2" style="height: 15px; border-radius: 10px;">
+                    <div class="progress-bar {% if today_plan.is_full %}bg-info{% else %}bg-success{% endif %}" 
+                         role="progressbar" 
+                         style="width: {{ progress_pct }}%">
+                    </div>
+                </div>
+                <small class="d-block mt-2">
+                    {% if today_plan.is_full %} 
+                        <span class="text-primary fw-bold"><i class="fas fa-check-circle"></i> 今日額度已滿，好好休息！</span> 
+                    {% else %} 
+                        <span class="text-success"><i class="fas fa-book-open"></i> 還有時間，請執行待辦任務。</span> 
+                    {% endif %}
+                </small>
+            {% else %}
+                <h3 class="text-success py-4">🎉 今日無任務！</h3>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        
+        <div class="card p-4 mb-4 border-primary">
+            <h4 class="mb-3 text-primary"><i class="fas fa-clipboard-list"></i> 今日待辦清單</h4>
+            
+            {% if today_plan and today_plan.tasks %}
+                <div class="list-group">
+                    {% for task in today_plan.tasks %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                        <div>
+                            <h5 class="mb-1 fw-bold">{{ task.name }}</h5>
+                            <small class="text-muted">計畫時長</small>
+                        </div>
+                        <div>
+                            <span class="badge bg-primary fs-6 me-2">{{ task.hours }} hr</span>
+                            <a href="{{ url_for('complete_task', id=task.id, hours=task.hours) }}" 
+                               class="btn btn-outline-success btn-sm"
+                               onclick="return confirm('確定完成？這將扣除今日額度。')">
+                               <i class="fas fa-check"></i> 完成
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-success text-center border p-4">
+                    <h4><i class="fas fa-bed"></i> 今日任務已全部完成！</h4>
+                    <p class="mb-0">你已經達到了今天的讀書時數上限。明天的計畫保持不變。</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="card p-4 mb-4 bg-light">
+            <h5 class="text-secondary"><i class="fas fa-history"></i> 今日已完成</h5>
+            <ul class="list-group list-group-flush bg-transparent">
+                {% set has_completed = false %}
+                {% for sub in all_subjects %}
+                    {% if sub.last_action_date == today and sub.today_progress > 0 %}
+                        <li class="list-group-item bg-transparent d-flex justify-content-between">
+                            <span>{{ sub.name }}</span>
+                            <span class="text-success fw-bold">已讀 {{ sub.today_progress }} hr</span>
+                        </li>
+                        {% set has_completed = true %}
+                    {% endif %}
+                {% endfor %}
+                
+                {% if not has_completed %}
+                    <li class="list-group-item bg-transparent text-muted small">尚未開始讀書。</li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <div class="card p-4 mb-4">
+            <h4 class="mb-3"><i class="fas fa-calendar-alt"></i> 未來 7 天預測</h4>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 20%">日期</th>
+                            <th style="width: 15%">安排時數</th>
+                            <th>科目分配</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for day in plan %}
+                        <tr>
+                            <td>
+                                <strong>{{ day.date }}</strong> <span class="badge bg-secondary">{{ day.weekday }}</span>
+                                {% if loop.first %}<span class="badge bg-primary">今天</span>{% endif %}
+                            </td>
+                            <td>
+                                <span class="fw-bold">{{ day.total }}</span> 
+                                <span class="text-muted small">/ {{ day.limit }}</span>
+                                {% if day.is_full %}
+                                    <i class="fas fa-lock text-muted small" title="已滿"></i>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% for task in day.tasks %}
+                                    <span class="badge bg-info text-dark border me-1 mb-1">
+                                        {{ task.name }}: {{ task.hours }}h
+                                    </span>
+                                {% endfor %}
+                                {% if not day.tasks %}
+                                    {% if loop.first and day.total >= day.limit %}
+                                        <span class="text-success small"><i class="fas fa-check"></i> 今日已達標</span>
+                                    {% else %}
+                                        <span class="text-muted small">無安排</span>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card p-4">
+            <h5 class="mb-3 text-secondary">已追蹤科目</h5>
+            <table class="table table-sm text-muted">
+                <thead>
+                    <tr>
+                        <th>科目</th>
+                        <th>考試日</th>
+                        <th>總進度</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in all_subjects %}
+                    <tr>
+                        <td>{{ sub.name }}</td>
+                        <td>{{ sub.exam_date }}</td>
+                        <td>{{ sub.hours_studied }} / {{ sub.total_hours_needed }} hr</td>
+                        <td><a href="{{ url_for('delete_subject', id=sub.id) }}" class="text-danger">刪除</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

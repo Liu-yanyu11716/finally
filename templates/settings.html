@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h3 class="mb-4 text-center">⚙️ 設定讀書時間</h3>
+            <p class="text-muted text-center mb-4">系統會嚴格依據此設定安排每日進度，不超時。</p>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">平日可用時數 (週一至週五)</label>
+                    <div class="input-group">
+                        <input type="number" step="0.5" name="weekday" class="form-control" value="{{ settings.weekday_hours }}">
+                        <span class="input-group-text">小時</span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">假日可用時數 (週六、週日)</label>
+                    <div class="input-group">
+                        <input type="number" step="0.5" name="weekend" class="form-control" value="{{ settings.weekend_hours }}">
+                        <span class="input-group-text">小時</span>
+                    </div>
+                </div>
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-success btn-lg">儲存設定</button>
+                    <a href="/" class="btn btn-outline-secondary">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

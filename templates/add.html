@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h3 class="mb-4 text-center">📚 新增考試科目</h3>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">科目名稱</label>
+                    <input type="text" name="name" class="form-control" placeholder="例如：微積分" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">考試日期</label>
+                    <input type="date" name="exam_date" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">預計總共需要讀多久 (小時)</label>
+                    <input type="number" step="0.5" name="total_hours" class="form-control" placeholder="例如：12" required>
+                </div>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">加入計畫</button>
+                    <a href="/" class="btn btn-outline-secondary">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
